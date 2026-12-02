@@ -359,6 +359,17 @@ class TestDeviceCommands:
             "input keyevent KEYCODE_MOVE_END KEYCODE_DEL KEYCODE_DEL",
         ]
 
+    def test_type_text_keeps_a_literal_percent_s(self):
+        device = connected()
+        with adb() as run:
+            device.type_text("100%sure, 50% sure")
+        assert commands(run) == [
+            "input text 100",
+            "input text %",
+            "input text s",
+            "input text ure,%s50%%ssure",
+        ]
+
     def test_type_text_rejects_non_ascii(self):
         with adb() as run, pytest.raises(ValueError, match="printable ASCII"):
             AdbDevice().type_text("café")

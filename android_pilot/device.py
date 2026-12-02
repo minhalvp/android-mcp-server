@@ -120,8 +120,13 @@ class AdbDevice:
     def type_text(self, text: str) -> None:
         if any(not 32 <= ord(c) <= 126 for c in text):
             raise ValueError("adb can only type printable ASCII")
-        if text:
-            self.shell(f"input text {shlex.quote(text.replace(' ', '%s'))}")
+        # input text turns every "%s" into a space, so a literal "%s" goes out as "%" and "s"
+        for i, part in enumerate(text.split("%s")):
+            if i:
+                self.shell("input text %")
+                self.shell("input text s")
+            if part:
+                self.shell(f"input text {shlex.quote(part.replace(' ', '%s'))}")
 
     def delete_text(self, count: int) -> None:
         """Delete count characters from the end of the focused field."""
