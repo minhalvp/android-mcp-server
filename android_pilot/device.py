@@ -1,6 +1,7 @@
 """The phone, driven through the adb binary. The only module that runs anything."""
 
 import os
+import re
 import shlex
 import shutil
 import stat
@@ -120,8 +121,10 @@ class AdbDevice:
     def type_text(self, text: str) -> None:
         if any(not 32 <= ord(c) <= 126 for c in text):
             raise ValueError("adb can only type printable ASCII")
-        if text:
-            self.shell(f"input text {shlex.quote(text.replace(' ', '%s'))}")
+        # input text turns every "%s" into a space, so "%" and "s" of a literal "%s" go in separate commands
+        for part in re.split(r"(?<=%)(?=s)", text):
+            if part:
+                self.shell(f"input text {shlex.quote(part.replace(' ', '%s'))}")
 
     def delete_text(self, count: int) -> None:
         """Delete count characters from the end of the focused field."""
