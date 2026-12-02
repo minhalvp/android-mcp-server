@@ -364,11 +364,35 @@ class TestDeviceCommands:
         with adb() as run:
             device.type_text("100%sure, 50% sure")
         assert commands(run) == [
-            "input text 100",
-            "input text %",
-            "input text s",
-            "input text ure,%s50%%ssure",
+            "input text 100%",
+            "input text sure,%s50%%ssure",
         ]
+
+    def test_type_text_splits_consecutive_percent_s(self):
+        device = connected()
+        with adb() as run:
+            device.type_text("%s%s")
+        assert commands(run) == [
+            "input text %",
+            "input text s%",
+            "input text s",
+        ]
+
+    def test_type_text_splits_percent_s_at_the_start_and_end(self):
+        device = connected()
+        with adb() as run:
+            device.type_text("%shello%s")
+        assert commands(run) == [
+            "input text %",
+            "input text shello%",
+            "input text s",
+        ]
+
+    def test_type_text_keeps_a_bare_trailing_percent(self):
+        device = connected()
+        with adb() as run:
+            device.type_text("100%")
+        assert commands(run) == ["input text 100%"]
 
     def test_type_text_rejects_non_ascii(self):
         with adb() as run, pytest.raises(ValueError, match="printable ASCII"):

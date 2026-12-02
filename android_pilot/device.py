@@ -1,6 +1,7 @@
 """The phone, driven through the adb binary. The only module that runs anything."""
 
 import os
+import re
 import shlex
 import shutil
 import stat
@@ -120,11 +121,8 @@ class AdbDevice:
     def type_text(self, text: str) -> None:
         if any(not 32 <= ord(c) <= 126 for c in text):
             raise ValueError("adb can only type printable ASCII")
-        # input text turns every "%s" into a space, so a literal "%s" goes out as "%" and "s"
-        for i, part in enumerate(text.split("%s")):
-            if i:
-                self.shell("input text %")
-                self.shell("input text s")
+        # input text turns every "%s" into a space, so "%" and "s" of a literal "%s" go in separate commands
+        for part in re.split(r"(?<=%)(?=s)", text):
             if part:
                 self.shell(f"input text {shlex.quote(part.replace(' ', '%s'))}")
 
