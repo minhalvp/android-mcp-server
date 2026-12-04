@@ -356,7 +356,7 @@ class TestDeviceCommands:
             "input swipe 10 100 10 20 300",
             "input keyevent KEYCODE_BACK",
             "input text 'hi%sthere;%srm'",
-            "input keyevent KEYCODE_MOVE_END KEYCODE_DEL KEYCODE_DEL",
+            "input keyevent KEYCODE_MOVE_END KEYCODE_DEL KEYCODE_DEL KEYCODE_FORWARD_DEL KEYCODE_FORWARD_DEL",
         ]
 
     def test_type_text_keeps_a_literal_percent_s(self):

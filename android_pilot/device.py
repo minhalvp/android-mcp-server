@@ -127,9 +127,11 @@ class AdbDevice:
                 self.shell(f"input text {shlex.quote(part.replace(' ', '%s'))}")
 
     def delete_text(self, count: int) -> None:
-        """Delete count characters from the end of the focused field."""
+        """Delete count characters on both sides of the cursor in the focused field."""
         if count > 0:
-            self.shell("input keyevent KEYCODE_MOVE_END" + " KEYCODE_DEL" * count)
+            # MOVE_END only goes to the end of the cursor's line, so in a multi-line field
+            # the lines below it are left; FORWARD_DEL removes those
+            self.shell("input keyevent KEYCODE_MOVE_END" + " KEYCODE_DEL" * count + " KEYCODE_FORWARD_DEL" * count)
 
     def shell(self, command: str) -> str:
         output = self._adb("shell", command).decode(errors="replace")
